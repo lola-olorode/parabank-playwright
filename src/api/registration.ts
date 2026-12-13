@@ -12,10 +12,14 @@
  */
 
 import { type APIRequestContext } from '@playwright/test';
+import { uniqueUsername } from '../../dataloader/customer-factory';
 import { getEnvironment } from '../../shared/environments';
+import { getLogger } from '../../shared/utils/logger';
 import { sendWithRetry } from './http';
 import type { Account, Customer, CustomerProfile } from './models';
 import { ParaBankRestClient } from './rest-client';
+
+const log = getLogger('registration');
 
 export interface RegisteredCustomer {
   profile: CustomerProfile;
@@ -40,21 +44,42 @@ export function registrationForm(profile: CustomerProfile): Record<string, strin
   };
 }
 
+/**
+ * ParaBank sometimes rejects a brand-new, never-used username as "already
+ * exists" when several customers register at the same moment (seen in CI
+ * with 4 workers against a private container; the server logs the same
+ * false claim). It is ParaBank's race, not a real duplicate, so setup tries
+ * again with a fresh username rather than failing the test.
+ */
+const DUPLICATE_USERNAME = 'This username already exists.';
+const REGISTRATION_ATTEMPTS = 3;
+
 export async function registerCustomer(
   request: APIRequestContext,
   profile: CustomerProfile,
 ): Promise<RegisteredCustomer> {
   const url = `${getEnvironment().baseUrl}/register.htm`;
-  // The form POST only works inside an existing session: without the
-  // JSESSIONID from loading the form first, ParaBank answers "An internal
-  // error has occurred". So load it first, as a browser would.
-  await sendWithRetry('GET register.htm', () => request.get(url, { failOnStatusCode: false }));
-  const response = await sendWithRetry('POST register.htm', () =>
-    request.post(url, { form: registrationForm(profile), failOnStatusCode: false }),
-  );
-  const html = await response.text();
-  if (!response.ok() || !html.includes('Your account was created successfully')) {
+  for (let attempt = 1; ; attempt++) {
+    // The form POST only works inside an existing session: without the
+    // JSESSIONID from loading the form first, ParaBank answers "An internal
+    // error has occurred". So load it first, as a browser would.
+    await sendWithRetry('GET register.htm', () => request.get(url, { failOnStatusCode: false }));
+    const response = await sendWithRetry('POST register.htm', () =>
+      request.post(url, { form: registrationForm(profile), failOnStatusCode: false }),
+    );
+    const html = await response.text();
+    if (response.ok() && html.includes('Your account was created successfully')) break;
+
     const error = /class="error">([^<]+)</.exec(html)?.[1] ?? `HTTP ${response.status()}`;
+    if (error.trim() === DUPLICATE_USERNAME && attempt < REGISTRATION_ATTEMPTS) {
+      const fresh = uniqueUsername();
+      log.info(
+        `ParaBank called new username '${profile.username}' a duplicate ` +
+          `(concurrent-registration race); retrying as '${fresh}'`,
+      );
+      profile = { ...profile, username: fresh };
+      continue;
+    }
     throw new Error(`Registering '${profile.username}' failed: ${error}`);
   }
 

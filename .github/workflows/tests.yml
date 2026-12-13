@@ -64,6 +64,12 @@ jobs:
             sleep 3
           done
           echo "ParaBank did not start" && exit 1
+      - name: Initialize ParaBank database
+        if: env.ENV == 'local'
+        # A fresh container starts with an empty database: registration fails
+        # with "An internal error has occurred" and admin.htm can't be read
+        # until it is initialized (the admin page's "Initialize" button).
+        run: curl -fsS -X POST http://localhost:8080/parabank/services/bank/initializeDB
       - name: Run UI, API and hybrid tests
         run: pnpm test
       - name: Upload HTML report, logs and failure evidence
