@@ -20,6 +20,7 @@ export class AccountActivityPage extends BasePage {
   }
 
   async loadFor(accountId: number): Promise<this> {
+    // Open the activity page for this account
     return this.open(`activity.htm?id=${accountId}`);
   }
 
@@ -29,7 +30,9 @@ export class AccountActivityPage extends BasePage {
   }
 
   async balanceAmount(): Promise<number> {
+    // Wait until the balance has loaded
     await this.balance.filter({ hasText: '$' }).waitFor();
+    // Read the balance and turn it into a number
     return parseCurrency(await this.balance.innerText());
   }
 }

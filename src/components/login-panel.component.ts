@@ -17,9 +17,13 @@ export class LoginPanel {
   }
 
   async login(username: string, password: string): Promise<void> {
+    // Enter the username
     await this.usernameInput.fill(username);
+    // Enter the password
     await this.passwordInput.fill(password);
+    // Click "Log In"
     await this.loginButton.click();
+    // Wait for the next page to load
     await this.root.page().waitForLoadState('domcontentloaded');
   }
 }

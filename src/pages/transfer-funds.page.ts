@@ -25,11 +25,17 @@ export class TransferFundsPage extends BasePage {
   }
 
   async transfer(amount: string, fromAccountId: number, toAccountId: number): Promise<this> {
+    // Wait for the "From account" list to load
     await this.waitForOption(this.fromAccount, fromAccountId);
+    // Wait for the "To account" list to load
     await this.waitForOption(this.toAccount, toAccountId);
+    // Enter the amount
     await this.amount.fill(amount);
+    // Choose the account to take the money from
     await this.fromAccount.selectOption(String(fromAccountId));
+    // Choose the account to put the money in
     await this.toAccount.selectOption(String(toAccountId));
+    // Click "Transfer"
     await this.transferButton.click();
     return this;
   }

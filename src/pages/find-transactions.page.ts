@@ -37,27 +37,36 @@ export class FindTransactionsPage extends BasePage {
   }
 
   async selectAccount(accountId: number): Promise<this> {
+    // Wait for the account list to load
     await this.waitForOption(this.account, accountId);
+    // Choose the account to search
     await this.account.selectOption(String(accountId));
     return this;
   }
 
   async findById(transactionId: string): Promise<this> {
+    // Enter the transaction ID
     await this.transactionId.fill(transactionId);
+    // Click the "Find Transactions" button for the ID search
     await this.findByIdButton.click();
     return this;
   }
 
   async findByAmount(amount: string): Promise<this> {
+    // Enter the amount
     await this.amount.fill(amount);
+    // Click the "Find Transactions" button for the amount search
     await this.findByAmountButton.click();
     return this;
   }
 
   /** Dates are MM-DD-YYYY */
   async findByDateRange(from: string, to: string): Promise<this> {
+    // Enter the start date
     await this.fromDate.fill(from);
+    // Enter the end date
     await this.toDate.fill(to);
+    // Click the "Find Transactions" button for the date range search
     await this.findByDateRangeButton.click();
     return this;
   }

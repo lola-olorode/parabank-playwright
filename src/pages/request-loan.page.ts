@@ -29,11 +29,17 @@ export class RequestLoanPage extends BasePage {
   }
 
   async apply(amount: string, downPayment: string, fromAccountId: number): Promise<this> {
+    // Enter the loan amount
     await this.amount.fill(amount);
+    // Enter the down payment
     await this.downPayment.fill(downPayment);
+    // Wait for the "From account" list to load
     await this.waitForOption(this.fromAccount, fromAccountId);
+    // Choose the account the down payment comes from
     await this.fromAccount.selectOption(String(fromAccountId));
+    // Click "Apply Now"
     await this.applyButton.click();
+    // Wait for the decision to appear
     await this.result.waitFor();
     return this;
   }

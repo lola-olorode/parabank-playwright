@@ -25,9 +25,11 @@ test(
     const profile = newCustomerProfile();
 
     await test.step('REG_001: Submitting an empty form flags every required field', async () => {
+      // Open the Register page and click "Register" without filling anything in
       await registerPage.load();
       await registerPage.submit();
 
+      // Check every required field shows its error message
       await expect(registerPage.fieldError('customer.firstName')).toHaveText(
         'First name is required.',
       );
@@ -52,9 +54,12 @@ test(
     });
 
     await test.step('REG_002: Mismatched password confirmation is rejected', async () => {
+      // Fill in the whole form, but type a different password in "Confirm"
       await registerPage.fill(profile, `${profile.password}-different`);
+      // Click "Register"
       await registerPage.submit();
 
+      // Check the mismatch is flagged and we are still on the sign-up page
       await expect(registerPage.fieldError('repeatedPassword')).toHaveText(
         'Passwords did not match.',
       );
@@ -62,8 +67,10 @@ test(
     });
 
     await test.step('REG_003: A valid registration creates the customer and logs them in', async () => {
+      // Open the Register page, fill in every field correctly, and click "Register"
       await auth.registerViaUi(profile);
 
+      // Check the welcome message and that the customer is now logged in
       await expect(registerPage.title).toHaveText(`Welcome ${profile.username}`);
       await expect(registerPage.welcomeText).toHaveText(
         'Your account was created successfully. You are now logged in.',
@@ -73,36 +80,46 @@ test(
     });
 
     await test.step('REG_004: The new customer exists in the back end with one account', async () => {
+      // Log in over the API and check the saved details match what was typed in
       const customer = await rest.login(profile.username, profile.password);
       expect(customer).toMatchObject({ firstName: profile.firstName, ssn: profile.ssn });
+      // Check the new customer got exactly one account
       expect(await rest.getAccounts(customer.id)).toHaveLength(1);
     });
 
     await test.step('LOGIN_001: Logging out returns to the login panel', async () => {
+      // Click "Log Out"
       await auth.logout();
 
+      // Check the login box is back and the "Log Out" link is gone
       await expect(home.loginPanel.loginButton).toBeVisible();
       await expect(overview.menu.logOut).toBeHidden();
     });
 
     await test.step('REG_005: The same username cannot be registered twice', async () => {
+      // Try to sign up a different person with the same username
       await auth.registerViaUi({ ...newCustomerProfile(), username: profile.username });
 
+      // Check the username is rejected as taken
       await expect(registerPage.fieldError('customer.username')).toHaveText(
         'This username already exists.',
       );
     });
 
     await test.step('LOGIN_002: Empty credentials are rejected', async () => {
+      // Leave the username and password empty and click "Log In"
       await auth.login('', '');
 
+      // Check an error page asks for a username and password
       await expect(home.title).toHaveText('Error!');
       await expect(home.errorMessage).toHaveText('Please enter a username and password.');
     });
 
     await test.step('LOGIN_004: Valid credentials land on Accounts Overview', async () => {
+      // Enter the correct username and password and click "Log In"
       await auth.loginToOverview(profile.username, profile.password);
 
+      // Check we land on the Accounts Overview page with one account
       await expect(page).toHaveURL(/overview\.htm/);
       await expect(overview.title).toHaveText('Accounts Overview');
       await expect(overview.accountRows).toHaveCount(1);
@@ -128,8 +145,10 @@ test(
     const home = new HomePage(page);
 
     await test.step('LOGIN_003a: A wrong password is rejected', async () => {
+      // Enter the right username with the wrong password and click "Log In"
       await auth.login(customer.profile.username, 'not-the-password');
 
+      // Check an error page says the login could not be verified
       await expect(home.title).toHaveText('Error!');
       await expect(home.errorMessage).toHaveText(
         'The username and password could not be verified.',
@@ -137,8 +156,10 @@ test(
     });
 
     await test.step('LOGIN_003b: An unknown username is rejected', async () => {
+      // Enter a username that doesn't exist and click "Log In"
       await auth.login(`nobody_${Date.now()}`, 'whatever');
 
+      // Check an error page appears and the customer is not logged in
       await expect(home.title).toHaveText('Error!');
       await expect(new AccountsOverviewPage(page).menu.logOut).toBeHidden();
     });

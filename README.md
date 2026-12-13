@@ -19,7 +19,7 @@ tests for the framework's own code.
 | **SOAP API**           | WSDL contract (operations, namespace, document/literal binding, address), every banking operation, SOAP faults (`Client` vs `Server`, malformed XML, unqualified elements, unknown operation)                   |
 | **REST ↔ SOAP parity** | The same customer, accounts and transactions come back identical over both protocols; a change made through one is visible through the other                                                                    |
 | **Hybrid (API ↔ UI)**  | REST/SOAP changes show up in the browser; a browser transfer is visible over REST and SOAP                                                                                                                      |
-| **Known defects**      | Seven real defects found while building this suite, recorded as `test.fail()` tests (see below)                                                                                                                 |
+| **Bugs found**         | Real bugs found while building this suite, logged in [shared/bug-log/](shared/bug-log/README.md)                                                                                                                |
 | **Unit**               | SOAP envelope building/parsing, money and date helpers, environments, test-data factory, request throttle                                                                                                       |
 
 ## How it's organized
@@ -41,6 +41,7 @@ parabank-playwright/
 │   ├── base-flow.ts               # Named report steps + step logging
 │   ├── environments.ts            # prod / local / BASE_URL switching
 │   ├── fixtures.ts                # rest, soap, customer, signedInCustomer
+│   ├── bug-log/                   # Bugs found, by test type, with status
 │   ├── reporters/                 # report.txt and run.log reporters
 │   └── utils/                     # logger, money, dates
 ├── dataloader/                    # Customer profiles and payees as JSON fixtures
@@ -123,28 +124,11 @@ So the suite now:
   that a fixed sum moved;
 - marks behaviour that only breaks in a non-default mode as a mode-conditional defect.
 
-## Known defects found
+## Bugs found
 
-Each is a test that asserts the **correct** behaviour and is marked `test.fail()`. The
-run stays green while the defect exists; if it is fixed, the test "unexpectedly passes"
-and fails the run, so someone removes the marker. `pnpm test:defects` lists them.
-
-| ID      | Defect                                                                                                                                                                                                  | Severity |
-| ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| DEF-001 | Transfers larger than the available balance are accepted; the source account goes negative                                                                                                              | High     |
-| DEF-002 | `deposit` accepts negative amounts, so it works as an unlogged withdrawal                                                                                                                               | High     |
-| DEF-003 | `POST /customers/update/{id}` takes `username`/`password` as values to **set** and never checks the current ones, so anyone who knows a customer id can change that customer's login (account takeover) | Critical |
-| DEF-004 | The REST API has no authentication: any account, customer or transaction can be read by id                                                                                                              | Critical |
-| DEF-005 | Omitting a required query parameter returns an HTML 500 error page instead of a 400                                                                                                                     | Low      |
-| DEF-006 | With the data access mode set to SOAP, the **web login accepts any username and password**, including users that don't exist (the REST login still rejects them)                                        | Critical |
-| DEF-007 | With the data access mode set to SOAP, the UI bill pay shows "Bill Payment Complete" but **no money moves and nothing is recorded** (REST bill pay works)                                               | High     |
-
-DEF-006 and DEF-007 are expected to fail only when the target is in a non-JDBC access
-mode (read at the start of each run). In the default JDBC mode they must pass, so a run
-against a default instance shows whether they are specific to SOAP mode.
-
-One limitation of `test.fail()`: any failure counts as "expected", including a rate
-limit during setup. Check `run.log` if the defect tests ran during a ban.
+Bugs were found while building this suite. Each one is logged, in plain English and with
+its status, in the bug log: [shared/bug-log/](shared/bug-log/README.md). It is split into
+folders by the kind of test that found the bug (API, hybrid, journeys and unit).
 
 ## Running it
 

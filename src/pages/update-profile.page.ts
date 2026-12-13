@@ -50,17 +50,25 @@ export class UpdateProfilePage extends BasePage {
   }
 
   async fill(info: ContactInfo): Promise<this> {
+    // Enter the first name
     await this.firstName.fill(info.firstName);
+    // Enter the last name
     await this.lastName.fill(info.lastName);
+    // Enter the street
     await this.street.fill(info.address.street);
+    // Enter the city
     await this.city.fill(info.address.city);
+    // Enter the state
     await this.state.fill(info.address.state);
+    // Enter the zip code
     await this.zipCode.fill(info.address.zipCode);
+    // Enter the phone number
     await this.phone.fill(info.phoneNumber);
     return this;
   }
 
   async submit(): Promise<this> {
+    // Click "Update Profile"
     await this.updateButton.click();
     return this;
   }

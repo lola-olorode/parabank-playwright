@@ -46,21 +46,33 @@ export class BillPayPage extends BasePage {
   }
 
   async fillPayee(payee: Payee, verifyAccountNumber = String(payee.accountNumber)): Promise<this> {
+    // Enter the payee's name
     await this.payeeName.fill(payee.name);
+    // Enter the street
     await this.street.fill(payee.address.street);
+    // Enter the city
     await this.city.fill(payee.address.city);
+    // Enter the state
     await this.state.fill(payee.address.state);
+    // Enter the zip code
     await this.zipCode.fill(payee.address.zipCode);
+    // Enter the phone number
     await this.phone.fill(payee.phoneNumber);
+    // Enter the payee's account number
     await this.accountNumber.fill(String(payee.accountNumber));
+    // Enter the account number again to verify it
     await this.verifyAccount.fill(verifyAccountNumber);
     return this;
   }
 
   async pay(amount: string, fromAccountId: number): Promise<this> {
+    // Enter the amount
     await this.amount.fill(amount);
+    // Wait for the "From account" list to load
     await this.waitForOption(this.fromAccount, fromAccountId);
+    // Choose the account to pay from
     await this.fromAccount.selectOption(String(fromAccountId));
+    // Click "Send Payment"
     await this.sendButton.click();
     return this;
   }

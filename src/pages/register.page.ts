@@ -40,6 +40,7 @@ export class RegisterPage extends BasePage {
   }
 
   async fill(profile: CustomerProfile, confirmPassword = profile.password): Promise<this> {
+    // Match each form field to the value that goes in it
     const values: Record<RegisterField, string> = {
       'customer.firstName': profile.firstName,
       'customer.lastName': profile.lastName,
@@ -53,14 +54,18 @@ export class RegisterPage extends BasePage {
       'customer.password': profile.password,
       repeatedPassword: confirmPassword,
     };
+    // Go through the form one field at a time
     for (const name of FIELDS) {
+      // Type this field's value into it
       await this.field(name).fill(values[name]);
     }
     return this;
   }
 
   async submit(): Promise<this> {
+    // Click "Register"
     await this.registerButton.click();
+    // Wait for the next page to load
     await this.page.waitForLoadState('domcontentloaded');
     return this;
   }

@@ -22,6 +22,7 @@ export class AccountsOverviewPage extends BasePage {
 
   /** The table is filled by an AJAX call after the page loads */
   async waitForAccounts(): Promise<this> {
+    // Wait until at least one account is listed
     await this.accountRows.first().waitFor();
     return this;
   }
@@ -37,19 +38,24 @@ export class AccountsOverviewPage extends BasePage {
   }
 
   async balanceOf(accountId: number): Promise<number> {
+    // Read the Balance column for this account
     return parseCurrency(await this.accountRow(accountId).locator('td').nth(1).innerText());
   }
 
   async availableAmountOf(accountId: number): Promise<number> {
+    // Read the Available Amount column for this account
     return parseCurrency(await this.accountRow(accountId).locator('td').nth(2).innerText());
   }
 
   async total(): Promise<number> {
+    // Read the Total at the bottom of the table
     return parseCurrency(await this.totalBalance.innerText());
   }
 
   async accountIds(): Promise<number[]> {
+    // Wait for the accounts to load
     await this.waitForAccounts();
+    // Read every account number in the table
     return (await this.accountRows.locator('a').allInnerTexts()).map(Number);
   }
 }
