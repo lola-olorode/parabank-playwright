@@ -128,19 +128,27 @@ test(
 );
 
 /**
+ * How the web login breaks in each data access mode it has been seen
+ * breaking in on the public demo. Modes not listed (JDBC, the default, and
+ * REST-XML, not yet seen) run LOGIN_003 as a normal test.
+ */
+const LOGIN_DEFECTS: Record<string, string> = {
+  soap: 'DEF-006: in SOAP access mode the web login accepts any username/password',
+  restjson:
+    'DEF-008: in REST-JSON access mode a wrong password shows "An internal error has ' +
+    'occurred" instead of saying the login could not be verified',
+};
+
+/**
  * Kept out of the journey above because its result depends on the target's
- * data access mode: with ParaBank switched to SOAP mode (as the public demo
- * was found to be), the web login accepts any credentials. See DEF-006.
+ * data access mode (see LOGIN_DEFECTS).
  */
 test(
   'LOGIN_003: wrong credentials are rejected by the web login',
   { tag: ['@smoke', '@critical_path', '@security', '@known_defect'] },
   async ({ page, customer }) => {
-    const { accessMode } = getAppConfig();
-    test.fail(
-      accessMode !== 'jdbc',
-      `DEF-006: in '${accessMode}' access mode the web login accepts any username/password`,
-    );
+    const defect = LOGIN_DEFECTS[getAppConfig().accessMode];
+    test.fail(defect !== undefined, defect);
     const auth = new AuthFlow(page);
     const home = new HomePage(page);
 

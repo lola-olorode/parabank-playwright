@@ -105,10 +105,13 @@ test.describe('API and UI agree', { tag: ['@hybrid', '@regression'] }, () => {
     'HYBRID_004: a bill paid in the browser is debited and recorded',
     { tag: '@known_defect' },
     async ({ page, rest, signedInCustomer }) => {
+      // Expected to fail only where it has been seen: SOAP mode. (In REST-JSON
+      // mode, seen 13 Dec 2026, the payment goes through correctly.) In any
+      // other mode this runs as a normal test, so we learn instead of guessing.
       const { accessMode } = getAppConfig();
       test.fail(
-        accessMode !== 'jdbc',
-        `DEF-007: in '${accessMode}' access mode the UI confirms bill payments that never debit`,
+        accessMode === 'soap',
+        'DEF-007: in SOAP access mode the UI confirms bill payments that never debit',
       );
       const { primaryAccount } = signedInCustomer;
       const payee = getPayee('utility');
