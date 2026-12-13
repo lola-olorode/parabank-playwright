@@ -2,8 +2,8 @@
  * SOAP: customer, account and money-movement operations.
  */
 
-import { test, expect } from '../../shared/fixtures';
-import { toCents } from '../../shared/utils/money';
+import { test, expect } from '../../../shared/fixtures';
+import { toCents } from '../../../shared/utils/money';
 
 test.describe('SOAP banking operations', { tag: '@soap' }, () => {
   test(

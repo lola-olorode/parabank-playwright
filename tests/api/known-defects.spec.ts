@@ -10,8 +10,8 @@
  * Found while building this suite against the public demo (Dec 2026).
  */
 
-import { test, expect } from '../shared/fixtures';
-import { customerUpdateParams } from '../src/api/rest-client';
+import { test, expect } from '../../shared/fixtures';
+import { customerUpdateParams } from '../../src/api/rest-client';
 
 test.describe('Known defects', { tag: ['@known_defect', '@rest'] }, () => {
   test('DEF-001: transfer larger than the available balance should be refused', async ({

@@ -44,15 +44,15 @@ parabank-playwright/
 │   ├── reporters/                 # report.txt and run.log reporters
 │   └── utils/                     # logger, money, dates
 ├── dataloader/                    # Customer profiles and payees as JSON fixtures
-├── api-tests/
-│   ├── rest/                      # REST specs by resource
-│   ├── soap/                      # WSDL contract, operations, faults
-│   ├── parity.spec.ts             # REST vs SOAP
-│   └── known-defects.spec.ts      # Live defect register
 ├── tests/
+│   ├── api/                       # REST + SOAP web-service tests, no browser
+│   │   ├── rest/                  # REST specs by resource
+│   │   ├── soap/                  # WSDL contract, operations, faults
+│   │   ├── parity.spec.ts         # REST vs SOAP
+│   │   └── known-defects.spec.ts  # Live defect register
 │   ├── journeys/                  # Browser journeys, one per feature area
 │   ├── hybrid/                    # API ↔ UI cross-checks
-│   └── unit/                      # Framework code, no network
+│   └── unit/                      # Framework code, no network (incl. the dataloader)
 ├── docker-compose.yml             # A private ParaBank on localhost:8080
 └── .github/workflows/tests.yml    # Lint + typecheck + unit, then the full suite
 ```

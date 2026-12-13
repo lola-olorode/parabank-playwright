@@ -1,15 +1,9 @@
 /**
- * Unit tests for the framework's helpers: money, dates, environments,
- * test-data factory and request throttling. No network.
+ * Unit tests for the framework's helpers: money, dates, environments and
+ * request throttling. No network. The dataloader has its own file, dataloader.spec.ts.
  */
 
 import { test, expect } from '@playwright/test';
-import {
-  getPayee,
-  newCustomerProfile,
-  randomSsn,
-  uniqueUsername,
-} from '../../dataloader/customer-factory';
 import { buildEnvironment, getEnvironment } from '../../shared/environments';
 import { dateWindowAroundToday, toParaBankDate } from '../../shared/utils/dates';
 import { formatCurrency, parseCurrency, toCents } from '../../shared/utils/money';
@@ -66,21 +60,6 @@ test.describe('Framework helpers', { tag: '@unit' }, () => {
         else process.env[key] = value;
       }
     }
-  });
-
-  test('UNIT_DATA_001: usernames are unique and SSNs well-formed', () => {
-    const names = new Set(Array.from({ length: 200 }, () => uniqueUsername()));
-    expect(names.size).toBe(200);
-    expect(randomSsn()).toMatch(/^9\d{2}-\d{2}-\d{4}$/);
-  });
-
-  test('UNIT_DATA_002: profiles come from fixtures and unknown keys fail clearly', () => {
-    const profile = newCustomerProfile('default', { firstName: 'Override' });
-
-    expect(profile.firstName).toBe('Override');
-    expect(profile.address.city).toBe('Austin');
-    expect(getPayee('utility').accountNumber).toBeGreaterThan(0);
-    expect(() => getPayee('nobody')).toThrow("No payee named 'nobody'");
   });
 
   test('UNIT_HTTP_001: throttle spaces consecutive requests apart', async () => {

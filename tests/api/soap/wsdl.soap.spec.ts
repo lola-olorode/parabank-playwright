@@ -7,9 +7,9 @@
  */
 
 import { XMLParser } from 'fast-xml-parser';
-import { test, expect } from '../../shared/fixtures';
-import { getEnvironment } from '../../shared/environments';
-import { PARABANK_NS } from '../../src/api/soap-client';
+import { test, expect } from '../../../shared/fixtures';
+import { getEnvironment } from '../../../shared/environments';
+import { PARABANK_NS } from '../../../src/api/soap-client';
 
 /** The operations this suite (and the REST parity tests) depend on */
 const CORE_OPERATIONS = [

@@ -2,9 +2,9 @@
  * REST: bill pay and loan requests.
  */
 
-import { test, expect } from '../../shared/fixtures';
-import { getPayee } from '../../dataloader/customer-factory';
-import { toCents } from '../../shared/utils/money';
+import { test, expect } from '../../../shared/fixtures';
+import { getPayee } from '../../../dataloader/customer-factory';
+import { toCents } from '../../../shared/utils/money';
 
 test.describe('REST bill pay', { tag: '@rest' }, () => {
   test(

@@ -2,8 +2,8 @@
  * REST: accounts — listing, lookup and opening new accounts.
  */
 
-import { test, expect } from '../../shared/fixtures';
-import { toCents } from '../../shared/utils/money';
+import { test, expect } from '../../../shared/fixtures';
+import { toCents } from '../../../shared/utils/money';
 
 test.describe('REST accounts', { tag: '@rest' }, () => {
   test(

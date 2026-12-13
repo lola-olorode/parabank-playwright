@@ -6,9 +6,9 @@
  * expected balances are exact: nothing else touches these accounts.
  */
 
-import { test, expect } from '../../shared/fixtures';
-import { dateWindowAroundToday } from '../../shared/utils/dates';
-import { toCents } from '../../shared/utils/money';
+import { test, expect } from '../../../shared/fixtures';
+import { dateWindowAroundToday } from '../../../shared/utils/dates';
+import { toCents } from '../../../shared/utils/money';
 
 test.describe('REST transactions', { tag: '@rest' }, () => {
   test(

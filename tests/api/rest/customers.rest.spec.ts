@@ -2,8 +2,8 @@
  * REST: customer login and profile endpoints.
  */
 
-import { test, expect } from '../../shared/fixtures';
-import { getProfileTemplate } from '../../dataloader/customer-factory';
+import { test, expect } from '../../../shared/fixtures';
+import { getProfileTemplate } from '../../../dataloader/customer-factory';
 
 test.describe('REST customers', { tag: '@rest' }, () => {
   test(

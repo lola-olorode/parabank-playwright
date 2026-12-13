@@ -132,7 +132,7 @@ export default defineConfig({
       // Browser journeys, plus hybrid tests that mix API setup with UI checks
       name: 'chromium',
       testDir: './tests',
-      testIgnore: 'unit/**',
+      testIgnore: ['unit/**', 'api/**'],
       use: {
         ...devices['Desktop Chrome'],
         viewport: { width: 1400, height: 1000 },
@@ -142,11 +142,11 @@ export default defineConfig({
     {
       name: 'firefox',
       testDir: './tests',
-      testIgnore: 'unit/**',
+      testIgnore: ['unit/**', 'api/**'],
       use: { ...devices['Desktop Firefox'], viewport: { width: 1400, height: 1000 } },
     },
     // REST + SOAP web-service tests, no browser
-    { name: 'api', testDir: './api-tests' },
+    { name: 'api', testDir: './tests/api' },
     // The framework's own helpers, no network
     { name: 'unit', testDir: './tests/unit' },
   ],

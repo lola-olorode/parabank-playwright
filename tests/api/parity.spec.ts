@@ -7,7 +7,7 @@
  * e.g. a field mapped differently or a cache in front of only one.
  */
 
-import { test, expect } from '../shared/fixtures';
+import { test, expect } from '../../shared/fixtures';
 
 test.describe('REST and SOAP parity', { tag: ['@rest', '@soap', '@parity'] }, () => {
   test('PARITY_001: customer looks the same over both protocols', async ({

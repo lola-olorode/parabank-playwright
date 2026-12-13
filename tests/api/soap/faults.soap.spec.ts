@@ -7,8 +7,8 @@
  * Getting that split right matters to consumers deciding whether to retry.
  */
 
-import { test, expect } from '../../shared/fixtures';
-import { PARABANK_NS, SOAP_ENV_NS, SoapFaultError } from '../../src/api/soap-client';
+import { test, expect } from '../../../shared/fixtures';
+import { PARABANK_NS, SOAP_ENV_NS, SoapFaultError } from '../../../src/api/soap-client';
 
 test.describe('SOAP faults', { tag: '@soap' }, () => {
   test('SOAP_FAULT_001: invalid credentials give a Server fault', async ({ soap, customer }) => {
