@@ -1,26 +1,26 @@
 # ParaBank: Playwright Test Automation Framework (TypeScript)
 
-UI, REST and SOAP tests for [ParaBank](https://parabank.parasoft.com/parabank/index.htm),
-Parasoft's demo online bank. One Playwright + TypeScript framework covers all three
-interfaces: the browser app, the JSON/XML REST API (`/services/bank`) and the SOAP
-web service (`/services/ParaBank`). Hybrid tests check that all three agree.
+[![Automated Test Suite](https://github.com/lola-olorode/parabank-playwright/actions/workflows/tests.yml/badge.svg)](https://github.com/lola-olorode/parabank-playwright/actions/workflows/tests.yml)
 
-It follows the same layered design as my [the-internet suite](../the-internet-playwright)
-and [SauceDemo suite](../saucedemo-portfolio): Page Object Model, flows, components,
-JSON data loaders, environment switching, failure evidence, test IDs, tags, and unit
-tests for the framework's own code.
+Automated tests for [ParaBank](https://parabank.parasoft.com/parabank/index.htm), a demo
+online bank. One Playwright + TypeScript framework tests the bank in three ways: through
+the website, through its REST API and through its SOAP web service. Some tests use two of
+these at once, to check they all agree.
+
+It uses the Page Object Model, reusable flows, test data in JSON files, and unit tests
+for the framework's own code.
 
 ## What's being tested
 
-| Area                   | Covered                                                                                                                                                                                                         |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **UI journeys**        | Registration (validation, duplicate username), login/logout, accounts overview, opening accounts, account activity, transfers, bill pay (client-side validation), find transactions, loans, update contact info |
-| **REST API**           | Login, customers, accounts, transfer/deposit/withdraw, transaction search (id, amount, date range), bill pay, loans, JSON vs XML content negotiation, 400/404 error contracts                                   |
-| **SOAP API**           | WSDL contract (operations, namespace, document/literal binding, address), every banking operation, SOAP faults (`Client` vs `Server`, malformed XML, unqualified elements, unknown operation)                   |
-| **REST ↔ SOAP parity** | The same customer, accounts and transactions come back identical over both protocols; a change made through one is visible through the other                                                                    |
-| **Hybrid (API ↔ UI)**  | REST/SOAP changes show up in the browser; a browser transfer is visible over REST and SOAP                                                                                                                      |
-| **Bugs found**         | Real bugs found while building this suite, logged in [shared/bug-log/](shared/bug-log/README.md)                                                                                                                |
-| **Unit**               | SOAP envelope building/parsing, money and date helpers, environments, test-data factory, request throttle                                                                                                       |
+| Area                     | What the tests check                                                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Website**              | Sign-up, log in and out, accounts overview, opening an account, transfers, bill pay, searching transactions, loans, updating details |
+| **REST API**             | The same banking actions, plus how the API handles mistakes (unknown IDs, missing or bad input) and JSON vs XML replies              |
+| **SOAP API**             | Every banking operation, the service's published contract (WSDL), and its error replies                                              |
+| **REST vs SOAP**         | Both give exactly the same answers for the same customer, accounts and transactions                                                  |
+| **API and website**      | A change made through the API shows up on the website, and a change made on the website shows up in the API                          |
+| **The framework itself** | Unit tests for its own helper code: money and dates, test data, settings, SOAP messages                                              |
+| **Bugs found**           | Real bugs found while building this suite, logged in [shared/bug-log/](shared/bug-log/README.md)                                     |
 
 ## How it's organized
 
@@ -31,7 +31,7 @@ parabank-playwright/
 │   │   ├── rest-client.ts         # Typed REST client, one method per endpoint
 │   │   ├── soap-client.ts         # SOAP envelope builder/parser + typed operations
 │   │   ├── registration.ts        # Creates customers via the web form (no API for it)
-│   │   ├── http.ts                # Throttle, retry/back-off, rate-limit circuit breaker
+│   │   ├── http.ts                # Paces requests and retries when the server is busy
 │   │   └── models.ts              # Customer/Account/Transaction shared by REST and SOAP
 │   ├── components/                # Left-panel login box and account-services menu
 │   ├── flows/auth.flow.ts         # Register / log in / log out journeys
@@ -58,71 +58,25 @@ parabank-playwright/
 └── .github/workflows/tests.yml    # Lint + typecheck + unit, then the full suite
 ```
 
-## Design decisions
+## How it works
 
-**A fresh customer per test.** The public demo is shared by everyone, so a test that
-used the well-known `john/demo` account would see balances other people changed. The
-`customer` and `signedInCustomer` fixtures register a new customer for every test, so
-each expected balance is exact. Registration is done over HTTP (the REST API has no
-endpoint for it), which takes about a second instead of driving the form each time;
-the registration form itself is tested once, in its own journey.
-
-**Logged in without logging in.** `signedInCustomer` registers through `page.request`,
-which shares cookies with the browser, so the page is already authenticated when the
-test starts.
-
-**SOAP over plain HTTP, not a generated client.** The SOAP client builds envelopes and
-parses responses itself (with `fast-xml-parser`), so the tests can assert on what goes
-over the wire: fault codes, namespaces, the WSDL. Two details found while probing:
-child elements must be namespace-qualified, and `loginResponse` wraps the customer in
-an element called `<customerId>`.
-
-**One model, two protocols.** Both clients map responses into the same TypeScript types
-(REST sends dates as epoch millis, SOAP as ISO strings; both become ISO). That is what
-makes `expect(soapResult).toEqual(restResult)` a meaningful parity check.
-
-**Journeys with IDs.** UI specs are journeys: one browser session per feature, with
-each check a named `test.step()` carrying an ID (`XFER_003`, `BILL_002`…) that shows
-up in the HTML report, `report.txt` and `run.log`.
-
-**Balances in cents.** `515.5 - 100.1` is `415.40000000000003` in floating point, so
-balance checks compare `toCents()` values.
-
-## Rate limiting on the public demo
-
-The public site is behind Cloudflare. A burst of requests gets HTTP 429
-(`error code: 1015`) with `Retry-After` of up to 300 seconds, which bans the whole
-machine. The framework handles this in `src/api/http.ts`:
-
-- **Throttle:** on `prod`, requests are spaced at least 1 s apart (`REQUEST_INTERVAL_MS`)
-  and the suite runs on 1 worker (`WORKERS`). Measured: ~4 requests/s from one machine
-  got banned after about 400 requests, so the full suite against the public demo is
-  deliberately slow. `ENV=local` lifts both limits.
-- **Retry:** short waits (gateway hiccups) are retried with exponential back-off.
-- **Fail fast:** when the server asks for a long wait, the test fails at once with a
-  `RateLimitedError` that says what happened, and a circuit breaker shared by all
-  workers stops further requests until the ban ends, instead of hammering the server
-  and extending it.
-
-For full or repeated runs, use a private instance: `docker compose up -d` then
-`ENV=local`. CI does this by default.
-
-## Configuration drift on the shared demo
-
-ParaBank can be reconfigured at runtime through `admin.htm` or the unauthenticated
-`POST /setParameter`, and on the public demo anyone can do it. While this suite was being
-built, someone switched the demo from its defaults (JDBC data access, $100 opening
-deposit) to **SOAP data access and a $90 opening deposit**, mid-run. Tests that had
-hardcoded `$100` failed by exactly $10, and the web login stopped checking passwords.
-
-So the suite now:
-
-- reads the live configuration in **global setup** (`shared/global-setup.ts`), logs it
-  to `run.log`, and prints a warning listing every setting that differs from the defaults;
-- never hardcodes configurable amounts: `openAccount()` on both clients returns the new
-  account as it stands afterwards, and tests assert that money is conserved rather than
-  that a fixed sum moved;
-- marks behaviour that only breaks in a non-default mode as a mode-conditional defect.
+- **A new customer for every test.** The public demo is shared with everyone, so each
+  test signs up its own customer. That way it knows exactly what every balance should be.
+- **Fast setup.** Customers are created behind the scenes in about a second and are
+  already logged in when the test starts. The sign-up form itself is tested once, in its
+  own journey.
+- **Page Object Model.** Each screen has its own class, so the tests read like the steps
+  a user would take: open the page, enter the amount, click "Transfer".
+- **One journey per feature, with numbered steps.** Each website test follows one feature
+  from start to finish. Every check has an ID (for example `XFER_003`) that shows up in
+  the reports, so a failure points straight to the step that broke.
+- **REST and SOAP compared directly.** Both are turned into the same data format, so a
+  test can check that the two give identical answers.
+- **Money checked in cents.** This avoids rounding errors when adding up balances.
+- **Bugs stay in the suite.** A test that exposes a bug is marked as expected to fail. The
+  run stays green while the bug is there, and tells us when it has been fixed.
+- **Runs on GitHub.** Every change runs the full suite against a private copy of ParaBank,
+  after checking formatting, code style and types.
 
 ## Bugs found
 
@@ -166,4 +120,4 @@ Each run writes to `reports/<env>/<month>/<date>/<time>_<run-name>/` (for exampl
 `reports/prod/december/2026-12-08/21-41-27_api/`): an HTML report and a
 plain-text `report.txt` listing every step and assertion, plus screenshots, video and
 a trace for failures. `reports/run.log` logs the latest run, including the customer
-each test registered and every rate-limit retry.
+each test registered and any retries.
