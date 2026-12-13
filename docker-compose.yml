@@ -1,0 +1,15 @@
+# A private ParaBank on http://localhost:8080/parabank, for runs that should
+# not depend on (or be rate-limited by) the shared public demo.
+#
+#   docker compose up -d
+#   $env:ENV="local"; pnpm test
+services:
+  parabank:
+    image: parasoft/parabank:latest
+    ports:
+      - '8080:8080'
+    healthcheck:
+      test: ['CMD-SHELL', 'curl -fs http://localhost:8080/parabank/index.htm || exit 1']
+      interval: 10s
+      timeout: 5s
+      retries: 12

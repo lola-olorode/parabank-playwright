@@ -1,0 +1,36 @@
+{
+  "name": "parabank-playwright",
+  "version": "1.0.0",
+  "description": "Playwright + TypeScript UI, REST and SOAP test automation framework for ParaBank",
+  "private": true,
+  "packageManager": "pnpm@12.10.1",
+  "scripts": {
+    "test": "playwright test --project=chromium --project=api --project=unit",
+    "test:ui": "playwright test --project=chromium",
+    "test:api": "playwright test --project=api",
+    "test:rest": "playwright test --project=api --grep @rest",
+    "test:soap": "playwright test --project=api --grep @soap",
+    "test:unit": "playwright test --project=unit",
+    "test:smoke": "playwright test --project=chromium --project=api --grep @smoke",
+    "test:regression": "playwright test --project=chromium --project=api --grep @regression",
+    "test:defects": "playwright test --project=chromium --project=api --grep @known_defect",
+    "test:headed": "playwright test --project=chromium --headed",
+    "report": "node scripts/show-latest-report.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit",
+    "test:firefox": "playwright test --project=firefox",
+    "test:hybrid": "playwright test --project=chromium --grep @hybrid"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "fast-xml-parser": "^5.12.1",
+    "prettier": "^3.10.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.75.0"
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "utility": {
+    "name": "Lone Star Electric",
+    "address": { "street": "1 Grid Way", "city": "Austin", "state": "TX", "zipCode": "73301" },
+    "phoneNumber": "512-555-0199",
+    "accountNumber": 987654
+  },
+  "landlord": {
+    "name": "Hillside Apartments",
+    "address": { "street": "8 Hill St", "city": "Austin", "state": "TX", "zipCode": "73344" },
+    "phoneNumber": "512-555-0123",
+    "accountNumber": 112233
+  }
+}

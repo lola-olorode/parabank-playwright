@@ -1,0 +1,74 @@
+name: Automated Test Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target: local (ParaBank in a service container) or prod (public demo)'
+        type: choice
+        options: [local, prod]
+        default: local
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Reads the pnpm version from "packageManager" in package.json
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Check formatting (prettier)
+        run: pnpm format:check
+      - name: Lint (eslint)
+        run: pnpm lint
+      - name: Type check (tsc)
+        run: pnpm typecheck
+      - name: Unit tests (framework code, no network)
+        run: pnpm test:unit
+
+  test:
+    needs: lint
+    runs-on: ubuntu-latest
+    env:
+      # CI runners share IPs, so the public demo's rate limit bites fast;
+      # by default CI tests a private ParaBank container instead.
+      ENV: ${{ github.event.inputs.environment || 'local' }}
+    services:
+      parabank:
+        image: parasoft/parabank:latest
+        ports:
+          - 8080:8080
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Wait for ParaBank
+        if: env.ENV == 'local'
+        run: |
+          for i in $(seq 1 60); do
+            curl -fs http://localhost:8080/parabank/index.htm > /dev/null && exit 0
+            sleep 3
+          done
+          echo "ParaBank did not start" && exit 1
+      - name: Run UI, API and hybrid tests
+        run: pnpm test
+      - name: Upload HTML report, logs and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-report-${{ env.ENV }}
+          path: reports/

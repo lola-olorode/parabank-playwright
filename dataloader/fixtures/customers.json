@@ -1,0 +1,21 @@
+{
+  "default": {
+    "firstName": "Avery",
+    "lastName": "Tester",
+    "address": { "street": "100 Quality Ave", "city": "Austin", "state": "TX", "zipCode": "73301" },
+    "phoneNumber": "512-555-0100",
+    "password": "Passw0rd!"
+  },
+  "relocated": {
+    "firstName": "Avery",
+    "lastName": "Moved",
+    "address": {
+      "street": "42 Regression Rd",
+      "city": "Denver",
+      "state": "CO",
+      "zipCode": "80202"
+    },
+    "phoneNumber": "303-555-0142",
+    "password": "Passw0rd!"
+  }
+}
